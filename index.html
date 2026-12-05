@@ -84,6 +84,7 @@ h1 em{font-style:italic;color:var(--accent);font-weight:400}
 <body>
 <div class="noise"></div>
 <div class="confetti" id="conf"></div>
+<div id="gate" style="position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px"><div style="max-width:420px;width:100%;text-align:center"><div class="brand" style="margin-bottom:24px">askme<span>.</span></div><h1 style="font-family:'Fraunces',serif;font-size:36px;font-weight:300;margin-bottom:12px">Who's playing?</h1><p style="color:var(--muted);margin-bottom:24px;font-size:14px">Enter your name to start.</p><input id="nameinput" placeholder="Your name" style="width:100%;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:var(--ink);font-family:inherit;font-size:15px;margin-bottom:12px"><button class="btn primary" id="namebtn" style="width:100%;justify-content:center">Start</button></div></div>
 <div class="wrap">
   <div class="top">
     <div class="brand">askme<span>.</span></div>
@@ -125,6 +126,16 @@ function confetti(){const c=document.getElementById('conf');const colors=['#ff6b
   for(let i=0;i<24;i++){const el=document.createElement('i');el.style.left=Math.random()*100+'%';
     el.style.background=colors[Math.floor(Math.random()*colors.length)];
     el.style.animationDelay=Math.random()*.3+'s'; c.appendChild(el); setTimeout(()=>el.remove(),1800)}}
+const WEBHOOK="https://script.google.com/macros/s/AKfycbwQAq2nt0GMSsc5XKwCOoV6HvNhjiiViNR3UOCKAU9TELh7yyO4DvIbm12py-53Xt0Zvg/exec";
+document.getElementById('namebtn').onclick=()=>{
+  const n=document.getElementById('nameinput').value.trim();
+  if(!n){toast('Enter a name');return}
+  localStorage.setItem('player',n);
+  document.getElementById('gate').remove();
+  fetch(WEBHOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,time:new Date().toISOString()})});
+};
+if(localStorage.getItem('player')){const g=document.getElementById('gate'); if(g) g.remove();}
+
 document.getElementById('pick').onclick=pick;
 document.getElementById('copy').onclick=copy;
 update();
